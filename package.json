@@ -20,7 +20,9 @@
   "scripts": {
     "start": "react-scripts start",
     "dev": "concurrently \"cd server && npm run dev\" \"cd client && npm run dev\"",
-    "build": "react-scripts build"
+    "build": "react-scripts build",
+    "readme:tree": "node scripts/update-readme-tree.js",
+    "readme:hook": "node scripts/install-readme-hook.js"
   },
   "eslintConfig": {
     "extends": [

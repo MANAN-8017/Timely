@@ -156,9 +156,6 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 
-./server/.postman
-./server/postman
-./server/timetable-scheduler-test-data.txt
-./server/src/test
-./server/src/algorithm
-./server/Algorithm.cpp
+/server/Algorithm.cpp
+/scripts/
+package-scripts-snippet.json
