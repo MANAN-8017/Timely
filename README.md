@@ -2,22 +2,23 @@
 
 **Timely** is a timetable and academic management application. Its backend is built with Node.js and Express and exposes REST APIs for authentication, timetable management and generation, attendance, announcements, user profiles, and dashboard statistics.
 
-> Update the project-specific details below if your implementation differs. The directory tree is generated automatically from the current Git working tree.
-
 ## Features
 
 - **Authentication** – authentication endpoints for application users.
-- **Timetable management** – APIs for timetable operations.
-- **Timetable generator** – endpoints for timetable-generation resources and operations.
-- **Attendance** – attendance management endpoints.
 - **Announcements** – announcement endpoints.
 - **User profiles** – profile and user-management endpoints.
-- **Dashboard** – aggregate statistics for students, faculty, subjects, timetables, classrooms, labs, and announcements.
-- **Metadata** – branch, semester, and division metadata.
 
-## Technology stack
+## Technology Stack
 
-- MERN STACK
+| Category | Technology |
+|---|---|
+| Frontend | React.js |
+| Programming Language | JavaScript |
+| Backend | Node.js, Express.js |
+| Database | MongoDB |
+| Styling | Tailwind CSS, CSS3 |
+| API Architecture | REST API |
+| Version Control | Git and GitHub |
 
 ## Project structure
 
@@ -83,31 +84,30 @@ Timely/
 │   ├── README.md
 │   └── tailwind.config.js
 ├── server/
-│   ├── src/
-│   │   ├── config/
-│   │   │   └── database.js
-│   │   ├── controllers/
-│   │   │   ├── announcementController.js
-│   │   │   ├── attendanceController.js
-│   │   │   ├── authController.js
-│   │   │   ├── profileController.js
-│   │   │   ├── timetableController.js
-│   │   │   └── userController.js
-│   │   ├── middleware/
-│   │   │   ├── auth.js
-│   │   │   └── errorHandler.js
-│   │   ├── routes/
-│   │   │   ├── announcement.js
-│   │   │   ├── attendance.js
-│   │   │   ├── auth.js
-│   │   │   ├── profile.js
-│   │   │   ├── timetable.js
-│   │   │   ├── timetableApi.js
-│   │   │   ├── timetableGenerator.js
-│   │   │   └── users.js
-│   │   └── utils/
-│   │       ├── generateHash.js
-│   │       └── generateToken.js
+│   ├── config/
+│   │   └── db.js
+│   ├── controllers/
+│   │   ├── announcementController.js
+│   │   ├── authController.js
+│   │   ├── profileController.js
+│   │   └── userController.js
+│   ├── middleware/
+│   │   ├── authMiddleware.js
+│   │   └── errorHandler.js
+│   ├── models/
+│   │   ├── counter.js
+│   │   └── user.js
+│   ├── routes/
+│   │   ├── announcementRoute.js
+│   │   ├── authRoute.js
+│   │   ├── profileRoute.js
+│   │   ├── routes.js
+│   │   └── userRoute.js
+│   ├── services/
+│   │   ├── authService.js
+│   │   ├── idService.js
+│   │   └── validationService.js
+│   ├── app.js
 │   ├── package-lock.json
 │   ├── package.json
 │   └── server.js
@@ -121,11 +121,18 @@ Timely/
 
 ### 1. Prerequisites
 
+Ensure the following software is installed before setting up Timely:
 Install:
 
-- Node.js (use the version specified by your project, if one is configured).
-- npm.
-- MongoDb.
+- **Node.js** – JavaScript runtime environment.
+- **npm** – Package manager for installing dependencies.
+- **MongoDB** – Database server. Alternatively, use MongoDB Atlas for cloud database hosting.
+- **Git** – Version control system.
+
+**Recommended tools:**
+- Visual Studio Code – Code editor.
+- MongoDB Compass – Graphical interface for managing MongoDB databases.
+- Postman – For testing REST API endpoints.
 
 ### 2. Clone the repository
 
@@ -137,11 +144,19 @@ cd Timely
 ### 3. Install dependencies
 
 ```bash
+git clone https://github.com/MANAN-8017/Timely
+cd Timely
+
 npm install
-cd client && npm install
-cd ../server && npm install
+
+cd client
+npm install
+
+cd ../server
+npm install
+
 cd ..
-npm install nodemon concurrently
+npm run dev
 ```
 
 ### 4. Configure environment variables
@@ -191,11 +206,24 @@ The exact methods and endpoint paths under each router are defined in the corres
 <!-- BEGIN AUTO-GENERATED ROUTES -->
 | Method | Endpoint | Source |
 |---|---|---|
-| `GET` | `/` | `server/server.js` |
-| `GET` | `/*` | `server/server.js` |
-| `GET` | `/api/dashboard/stats` | `server/server.js` |
-| `GET` | `/api/health` | `server/server.js` |
-| `GET` | `/api/metadata/branches-semesters` | `server/server.js` |
+| `GET` | `/` | `server/app.js` |
+| `GET` | `/api/announcements` | `server/routes/announcementRoute.js` |
+| `POST` | `/api/announcements` | `server/routes/announcementRoute.js` |
+| `DELETE` | `/api/announcements/:id` | `server/routes/announcementRoute.js` |
+| `GET` | `/api/announcements/:id` | `server/routes/announcementRoute.js` |
+| `PUT` | `/api/announcements/:id` | `server/routes/announcementRoute.js` |
+| `GET` | `/api/announcements/test` | `server/routes/announcementRoute.js` |
+| `GET` | `/api/announcements/type/:type` | `server/routes/announcementRoute.js` |
+| `POST` | `/api/auth/login` | `server/routes/authRoute.js` |
+| `GET` | `/api/auth/me` | `server/routes/authRoute.js` |
+| `POST` | `/api/auth/register` | `server/routes/authRoute.js` |
+| `GET` | `/api/profile/me` | `server/routes/profileRoute.js` |
+| `PUT` | `/api/profile/me` | `server/routes/profileRoute.js` |
+| `GET` | `/api/users` | `server/routes/userRoute.js` |
+| `DELETE` | `/api/users/:userId` | `server/routes/userRoute.js` |
+| `GET` | `/api/users/:userId` | `server/routes/userRoute.js` |
+| `PUT` | `/api/users/:userId` | `server/routes/userRoute.js` |
+| `POST` | `/api/users/create` | `server/routes/userRoute.js` |
 <!-- END AUTO-GENERATED ROUTES -->
 
 

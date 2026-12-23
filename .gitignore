@@ -156,6 +156,11 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 
-/server/Algorithm.cpp
 /scripts/
 package-scripts-snippet.json
+atlas-credentials.env
+/server/routes/health.js
+/server/controllers/healthController.js
+progress.txt
+role.txt
+route.txt
