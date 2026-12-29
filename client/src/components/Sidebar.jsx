@@ -55,7 +55,7 @@ const Sidebar = () => {
   return (
     <aside className="bg-white shadow-sm border-r border-gray-200 w-64 min-h-screen">
       <div className="p-6">
-        <h2 className="text-xl font-bold text-gray-800">SyntaxSquad</h2>
+        <h2 className="text-xl font-bold text-gray-800">Timely</h2>
         <p className="text-sm text-gray-600">Student Monitoring System</p>
       </div>
       

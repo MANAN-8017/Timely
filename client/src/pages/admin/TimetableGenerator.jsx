@@ -34,6 +34,7 @@ const TimetableGenerator = () => {
       maxTeacherHoursPerDay: 6,
       maxTeacherHoursPerWeek: 20,
       populationSize: 50,
+      generations: 200,
       mutationRate: 0.1,
       crossoverRate: 0.8
     }
@@ -507,6 +508,15 @@ const TimetableGenerator = () => {
               type="number"
               value={config.constraints.populationSize}
               onChange={(e) => updateConstraints('populationSize', parseInt(e.target.value))}
+              className="w-full border rounded px-2 py-1 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Generations</label>
+            <input
+              type="number"
+              value={config.constraints.generations}
+              onChange={(e) => updateConstraints('generations', parseInt(e.target.value))}
               className="w-full border rounded px-2 py-1 text-sm"
             />
           </div>

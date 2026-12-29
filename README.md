@@ -25,15 +25,17 @@
 <!-- BEGIN AUTO-GENERATED TREE -->
 ```text
 Timely/
+├── .postman/
+│   └── resources.yaml
 ├── client/
 │   ├── public/
-│   │   ├── favicon.ico
-│   │   ├── index.html
-│   │   ├── logo192.png
-│   │   ├── logo512.png
-│   │   ├── manifest.json
-│   │   └── robots.txt
+│   │   ├── favicon.svg
+│   │   └── icons.svg
 │   ├── src/
+│   │   ├── assets/
+│   │   │   ├── hero.png
+│   │   │   ├── react.svg
+│   │   │   └── vite.svg
 │   │   ├── components/
 │   │   │   ├── Header.jsx
 │   │   │   ├── Navigation.jsx
@@ -41,8 +43,6 @@ Timely/
 │   │   │   └── Sidebar.jsx
 │   │   ├── context/
 │   │   │   └── AuthContext.jsx
-│   │   ├── hooks/
-│   │   │   └── useAuth.js
 │   │   ├── pages/
 │   │   │   ├── admin/
 │   │   │   │   ├── Dashboard.jsx
@@ -66,25 +66,36 @@ Timely/
 │   │   │   │   ├── Profile.jsx
 │   │   │   │   ├── style.css
 │   │   │   │   └── Timetable.jsx
-│   │   │   └── Login.jsx
+│   │   │   ├── Login.jsx
+│   │   │   └── Register.jsx
 │   │   ├── services/
 │   │   │   └── api.js
+│   │   ├── styles/
+│   │   │   └── Auth.css
 │   │   ├── App.css
-│   │   ├── App.js
 │   │   ├── App.jsx
-│   │   ├── App.test.js
 │   │   ├── index.css
-│   │   ├── index.js
-│   │   ├── logo.svg
-│   │   ├── reportWebVitals.js
-│   │   └── setupTests.js
+│   │   └── main.jsx
+│   ├── eslint.config.js
+│   ├── index.html
 │   ├── package-lock.json
 │   ├── package.json
-│   ├── postcss.config.js
-│   ├── README.md
-│   └── tailwind.config.js
+│   └── vite.config.js
+├── postman/
+│   ├── collections/
+│   │   └── Performance Test Sample Collection/
+│   │       ├── .resources/
+│   │       │   └── definition.yaml
+│   │       └── .request.yaml
+│   ├── environments/
+│   │   └── New Environment.environment.yaml
+│   └── globals/
+│       └── workspace.globals.yaml
 ├── server/
+│   ├── .postman/
+│   │   └── resources.yaml
 │   ├── config/
+│   │   ├── database.js
 │   │   └── db.js
 │   ├── controllers/
 │   │   ├── announcementController.js
@@ -93,21 +104,39 @@ Timely/
 │   │   └── userController.js
 │   ├── middleware/
 │   │   ├── authMiddleware.js
-│   │   └── errorHandler.js
+│   │   ├── errorHandler.js
+│   │   └── roleMiddleware.js
 │   ├── models/
+│   │   ├── Announcement.js
 │   │   ├── counter.js
+│   │   ├── Profile.js
 │   │   └── user.js
+│   ├── postman/
+│   │   ├── collections/
+│   │   │   └── Timely Postman API/
+│   │   │       ├── .resources/
+│   │   │       │   └── definition.yaml
+│   │   │       └── Register.request.yaml
+│   │   ├── environments/
+│   │   │   └── New Environment.environment.yaml
+│   │   └── globals/
+│   │       └── workspace.globals.yaml
 │   ├── routes/
 │   │   ├── announcementRoute.js
 │   │   ├── authRoute.js
+│   │   ├── facultyRoute.js
 │   │   ├── profileRoute.js
 │   │   ├── routes.js
+│   │   ├── timetableApiRoute.js
+│   │   ├── timetableGeneratorRoute.js
+│   │   ├── timetableRoute.js
 │   │   └── userRoute.js
 │   ├── services/
 │   │   ├── authService.js
 │   │   ├── idService.js
 │   │   └── validationService.js
 │   ├── app.js
+│   ├── eslint.config.js
 │   ├── package-lock.json
 │   ├── package.json
 │   └── server.js
@@ -166,11 +195,11 @@ Create a `.env` file in the backend root. The exact required database variables 
 Example:
 
 ```env
-PORT=5000
+PORT=8000
 NODE_ENV=development
 API_VERSION=1.0.0
-FRONTEND_URL=http://localhost:3000
-MONGO_URI=mongodb://localhost:27017/
+FRONTEND_URL=http://localhost:5173
+MONGO_URI=mongodb://localhost:27017/Timely
 ```
 
 ### 5. Start the server
@@ -179,7 +208,7 @@ MONGO_URI=mongodb://localhost:27017/
 npm run dev
 ```
 
-The server initializes the database before listening for requests. The default port is `5000`, unless `PORT` is set.
+The server initializes the database before listening for requests. The default port is `8000`, unless `PORT` is set.
 
 ## API overview
 
@@ -232,7 +261,7 @@ The exact methods and endpoint paths under each router are defined in the corres
 After starting the server, open:
 
 ```text
-http://localhost:5000/api/health
+http://localhost:8000/api/health
 ```
 
 A successful response should include `status: "OK"`.

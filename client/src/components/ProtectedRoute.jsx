@@ -14,11 +14,19 @@ const ProtectedRoute = ({ children, allowedRoles = [] }) => {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" />;
+    return <Navigate to="/login" replace />;
   }
 
   if (allowedRoles.length > 0 && !allowedRoles.includes(user?.role)) {
-    return <Navigate to="/login" />;
+    const fallback =
+      user?.role === 'admin'
+        ? '/admin/dashboard'
+        : user?.role === 'faculty'
+          ? '/faculty/dashboard'
+          : user?.role === 'student'
+            ? '/student/dashboard'
+            : '/login';
+    return <Navigate to={fallback} replace />;
   }
 
   return children;

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, MapPin, User, Book, Loader2, AlertCircle, Filter, Download, RefreshCw, Settings, Users, ChevronDown, Eye, BarChart3, TrendingUp, GraduationCap, EyeOff } from 'lucide-react';
 
+import { API_BASE_URL } from '../../services/api.js';
+
 const Timetable = ({ user, token, onLogout }) => {
   const [timetableData, setTimetableData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -14,8 +16,6 @@ const Timetable = ({ user, token, onLogout }) => {
     semester: '',
     division: ''
   });
-
-  const API_BASE_URL = 'http://localhost:5000/api';
 
   // Time slots will be loaded dynamically from database
   const [timeSlots, setTimeSlots] = useState([

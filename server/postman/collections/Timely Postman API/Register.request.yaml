@@ -1,0 +1,18 @@
+$kind: http-request
+description: ""
+url: "{{url}}/auth/register"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"name\": \"crc\",\r
+
+    \    \"email\": \"crc@gmail.com\",\r
+
+    \    \"password\": \"password123\",\r
+
+    \    \"role\": \"faculty\"\r
+
+    }"
+order: 1000

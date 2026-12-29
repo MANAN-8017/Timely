@@ -1,0 +1,14 @@
+$kind: http-request
+name: ""
+url: "{{localhost}}/auth/login"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"manan@gmail.com\",\r
+
+    \    \"password\": \"password123\"\r
+
+    }"
+order: 1000

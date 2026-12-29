@@ -21,20 +21,4 @@ const generateUserId = async () => {
     return generateId("user", "USER", 3);
 };
 
-const generateOrderId = async () => {
-    return generateId("order", "ORDER", 4);
-};
-
-const generateProductId = async () => {
-    return generateId("product", "PRODUCT", 4);
-}
-
-const generateCartId = async () => {
-    return generateId("cart", "CART", 3);
-}
-
-const generateEstimationId = async () => {
-    return generateId("estimation", "EST", 4);
-}
-
-module.exports = { generateUserId, generateOrderId, generateProductId, generateCartId, generateEstimationId };
+module.exports = { generateUserId };

@@ -4,7 +4,7 @@ import Profile from './Profile';
 import Timetable from './Timetable';
 import Announcements from './Announcements';
 
-const API_BASE_URL = 'http://localhost:5000/api';
+import { API_BASE_URL } from '../../services/api.js';
 
 // Main API Service
 const apiService = {

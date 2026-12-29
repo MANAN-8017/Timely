@@ -1,88 +1,96 @@
-import React, { useState, useEffect } from 'react';
-import { RefreshCw, AlertCircle } from 'lucide-react';
-import Login from './pages/Login';
-import StudentDashboard from './pages/student/Dashboard';
-import FacultyDashboard from './pages/faculty/Dashboard';
-import AdminDashboard from './pages/admin/Dashboard';
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { RefreshCw } from "lucide-react";
 
-import './App.css';
+import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import Login from "./pages/Login.jsx";
+import Register from "./pages/Register.jsx";
+import StudentDashboard from "./pages/student/Dashboard.jsx";
+import FacultyDashboard from "./pages/faculty/Dashboard.jsx";
+import AdminDashboard from "./pages/admin/Dashboard.jsx";
+import "./App.css";
 
-const App = () => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
-  const [loading, setLoading] = useState(true);
+function getDashboardPath(role) {
+  switch (role) {
+    case "student":
+      return "/student/dashboard";
+    case "faculty":
+      return "/faculty/dashboard";
+    case "admin":
+      return "/admin/dashboard";
+    default:
+      return "/login";
+  }
+}
 
-  useEffect(() => {
-    // Check for existing auth token
-    const savedToken = localStorage.getItem('token');
-    const savedUser = localStorage.getItem('user');
-    
-    if (savedToken && savedUser) {
-      try {
-        setToken(savedToken);
-        setUser(JSON.parse(savedUser));
-      } catch (error) {
-        console.error('Error parsing saved user data:', error);
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-      }
-    }
-    
-    setLoading(false);
-  }, []);
-
-  const handleLogin = (userData, authToken) => {
-    setUser(userData);
-    setToken(authToken);
-  };
-
-  const handleLogout = () => {
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-  };
+function AppRoutes() {
+  const { user, token, isAuthenticated, loading, logout } = useAuth();
 
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <RefreshCw className="h-12 w-12 text-indigo-500 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600 text-lg">Loading Sync-Schedule...</p>
+          <p className="text-gray-600 text-lg">Loading Timely...</p>
         </div>
       </div>
     );
   }
 
-  if (!user || !token) {
-    return <Login onLogin={handleLogin} />;
-  }
+  const homePath = isAuthenticated ? getDashboardPath(user?.role) : "/login";
 
-  // Fixed the return statement and conditional logic
-  if (user.role === 'student') {
-    return <StudentDashboard user={user} token={token} onLogout={handleLogout} />;
-  } else if (user.role === 'faculty') {
-    return <FacultyDashboard user={user} token={token} onLogout={handleLogout} />;
-  } else if (user.role === 'admin') {
-    return <AdminDashboard user={user} token={token} onLogout={handleLogout} />;
-  } else {
-    // Handle unknown role
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Unknown User Role</h2>
-          <p className="text-gray-600 mb-4">Role: {user.role}</p>
-          <button
-            onClick={handleLogout}
-            className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
-          >
-            Back to Login
-          </button>
-        </div>
-      </div>
-    );
-  }
-};
+  return (
+    <Routes>
+      <Route
+        path="/login"
+        element={
+          isAuthenticated ? <Navigate to={homePath} replace /> : <Login />
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          isAuthenticated ? <Navigate to={homePath} replace /> : <Register />
+        }
+      />
+      <Route
+        path="/student/*"
+        element={
+          <ProtectedRoute allowedRoles={["student"]}>
+            <StudentDashboard user={user} token={token} onLogout={logout} />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/faculty/*"
+        element={
+          <ProtectedRoute allowedRoles={["faculty"]}>
+            <FacultyDashboard user={user} token={token} onLogout={logout} />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/*"
+        element={
+          <ProtectedRoute allowedRoles={["admin"]}>
+            <AdminDashboard user={user} onLogout={logout} />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/" element={<Navigate to={homePath} replace />} />
+      <Route path="*" element={<Navigate to={homePath} replace />} />
+    </Routes>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
 
 export default App;

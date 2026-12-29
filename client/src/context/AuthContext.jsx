@@ -1,120 +1,105 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useEffect, useState } from "react";
+import API from "../services/api.js";
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};
-
-export const AuthProvider = ({ children }) => {
+export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [token, setToken] = useState(() => localStorage.getItem("token"));
   const [loading, setLoading] = useState(true);
 
-  // Check if user is logged in on app start
-  useEffect(() => {
-    checkAuthStatus();
-  }, []);
+  const fetchUser = async (overrideToken) => {
+    const activeToken = overrideToken || localStorage.getItem("token");
 
-  const checkAuthStatus = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        setLoading(false);
-        return;
-      }
-
-      const response = await fetch('http://localhost:5000/api/auth/verify', {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (response.ok) {
-        const userData = await response.json();
-        setUser(userData.user);
-      } else {
-        // Token is invalid, remove it
-        localStorage.removeItem('token');
-        setUser(null);
-      }
-    } catch (error) {
-      console.error('Auth check error:', error);
-      localStorage.removeItem('token');
+    if (!activeToken) {
       setUser(null);
-    } finally {
-      setLoading(false);
+      setToken(null);
+      return null;
     }
-  };
 
-  const login = async (credentials) => {
     try {
-      setLoading(true);
-      
-      const response = await fetch('http://localhost:5000/api/auth/login', {
-        method: 'POST',
+      const response = await fetch(API.me, {
+        method: "GET",
         headers: {
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${activeToken}`,
         },
-        body: JSON.stringify(credentials)
       });
 
       const data = await response.json();
 
-      if (response.ok) {
-        // Store token and user data
-        localStorage.setItem('token', data.token);
-        setUser(data.user);
-        return { success: true, user: data.user };
-      } else {
-        return { success: false, message: data.message || 'Login failed' };
+      if (!response.ok || !data.success) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        setUser(null);
+        setToken(null);
+        return null;
       }
-    } catch (error) {
-      console.error('Login error:', error);
-      return { success: false, message: 'Network error. Please try again.' };
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  const logout = async () => {
-    try {
-      // Optional: Call logout endpoint to invalidate token on server
-      const token = localStorage.getItem('token');
-      if (token) {
-        await fetch('http://localhost:5000/api/auth/logout', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          }
-        });
-      }
+      localStorage.setItem("user", JSON.stringify(data.user));
+      setUser(data.user);
+      setToken(activeToken);
+      return data.user;
     } catch (error) {
-      console.error('Logout error:', error);
-    } finally {
-      // Clear local storage and state
-      localStorage.removeItem('token');
+      console.error("Failed to fetch user:", error);
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
       setUser(null);
+      setToken(null);
+      return null;
     }
   };
 
-  const value = {
-    user,
-    login,
-    logout,
-    loading,
-    isAuthenticated: !!user
+  const login = async (authToken) => {
+    localStorage.setItem("token", authToken);
+    setToken(authToken);
+    return await fetchUser(authToken);
   };
+
+  const logout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setUser(null);
+    setToken(null);
+  };
+
+  useEffect(() => {
+    const initializeAuth = async () => {
+      const savedToken = localStorage.getItem("token");
+
+      if (!savedToken) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        await fetchUser(savedToken);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    initializeAuth();
+  }, []);
+
+  const isAuthenticated = Boolean(user && token);
 
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext.Provider
+      value={{
+        login,
+        fetchUser,
+        logout,
+        user,
+        token,
+        isAuthenticated,
+        loading,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
-};
+}
+
+export function useAuth() {
+  return useContext(AuthContext);
+}
