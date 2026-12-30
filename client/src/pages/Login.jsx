@@ -72,10 +72,11 @@ function Login() {
                     </div>
                 </div>
 
-                <div className="auth-header">
+                {/* <div className="auth-header">
+                    <span>Timely</span>
                     <h1>Welcome Back</h1>
-                    <p>Sign in to Timely.</p>
-                </div>
+                    <p>Sign in to manage schedules and academic timetables.</p>
+                </div> */}
 
                 {error && (
                     <div className="auth-error">
@@ -85,28 +86,22 @@ function Login() {
 
                 <form onSubmit={handleSubmit}>
 
-                    <div className="auth-role-selector">
-                        {["student", "faculty", "admin"].map((role) => (
-                            <button
-                                key={role}
-                                type="button"
-                                className={`auth-role-button ${
-                                    formData.role === role ? "active" : ""
-                                }`}
-                                onClick={() => setFormData({
-                                    ...formData,
-                                    role
-                                })}
-                            >
-                                {role === "student" && <GraduationCap />}
-                                {role === "faculty" && <Users />}
-                                {role === "admin" && <Settings />}
-
-                                <span>
-                                    {role.charAt(0).toUpperCase() + role.slice(1)}
-                                </span>
-                            </button>
-                        ))}
+                    <div className="auth-group">
+                        <div className="auth-role-selector">
+                            {["student", "faculty", "admin"].map((role) => (
+                                <button
+                                    key={role}
+                                    type="button"
+                                    className={`auth-role-button ${formData.role === role ? "active" : ""}`}
+                                    onClick={() => setFormData({ ...formData, role })}
+                                >
+                                    {role === "student" && <GraduationCap />}
+                                    {role === "faculty" && <Users />}
+                                    {role === "admin" && <Settings />}
+                                    <span>{role.charAt(0).toUpperCase() + role.slice(1)}</span>
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
                     <div className="auth-group">
@@ -163,7 +158,7 @@ function Login() {
                                 Signing In...
                             </>
                         ) : (
-                            "Sign In"
+                            `Sign In as ${formData.role.charAt(0).toUpperCase() + formData.role.slice(1)}`
                         )}
                     </button>
 

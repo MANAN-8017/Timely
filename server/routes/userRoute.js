@@ -12,8 +12,8 @@ userRouter.use(authorizeRoles(USER_ROLE.ADMIN));
 
 userRouter.post("/create", createUser);
 userRouter.get("/", getUsers);
-userRouter.get("/:userId", getUserById);
-userRouter.put("/:userId", updateUser);
-userRouter.delete("/:userId", deleteUser);
+userRouter.get("/:id", getUserById);
+userRouter.put("/:id", updateUser);
+userRouter.delete("/:id", deleteUser);
 
 module.exports = userRouter;

@@ -10,15 +10,15 @@
 
 ## Technology Stack
 
-| Category | Technology |
-|---|---|
-| Frontend | React.js |
-| Programming Language | JavaScript |
-| Backend | Node.js, Express.js |
-| Database | MongoDB |
-| Styling | Tailwind CSS, CSS3 |
-| API Architecture | REST API |
-| Version Control | Git and GitHub |
+| Category             | Technology          |
+| -------------------- | ------------------- |
+| Frontend             | React.js            |
+| Programming Language | JavaScript          |
+| Backend              | Node.js, Express.js |
+| Database             | MongoDB             |
+| Styling              | Tailwind CSS, CSS3  |
+| API Architecture     | REST API            |
+| Version Control      | Git and GitHub      |
 
 ## Project structure
 
@@ -37,10 +37,16 @@ Timely/
 │   │   │   ├── react.svg
 │   │   │   └── vite.svg
 │   │   ├── components/
+│   │   │   ├── admin/
+│   │   │   │   ├── SolverReportPanel.jsx
+│   │   │   │   └── TimetableViewer.jsx
+│   │   │   ├── faculty/
+│   │   │   │   └── FacultyConstraintForm.jsx
 │   │   │   ├── Header.jsx
 │   │   │   ├── Navigation.jsx
 │   │   │   ├── ProtectedRoute.jsx
-│   │   │   └── Sidebar.jsx
+│   │   │   ├── Sidebar.jsx
+│   │   │   └── TimetableGrid.jsx
 │   │   ├── context/
 │   │   │   └── AuthContext.jsx
 │   │   ├── pages/
@@ -72,6 +78,10 @@ Timely/
 │   │   │   └── api.js
 │   │   ├── styles/
 │   │   │   └── Auth.css
+│   │   ├── utils/
+│   │   │   ├── samplePreviewOutput.js
+│   │   │   ├── timetableSolver.js
+│   │   │   └── timetableStore.js
 │   │   ├── App.css
 │   │   ├── App.jsx
 │   │   ├── index.css
@@ -95,8 +105,7 @@ Timely/
 │   ├── .postman/
 │   │   └── resources.yaml
 │   ├── config/
-│   │   ├── database.js
-│   │   └── db.js
+│   │   └── database.js
 │   ├── controllers/
 │   │   ├── announcementController.js
 │   │   ├── authController.js
@@ -107,9 +116,12 @@ Timely/
 │   │   ├── errorHandler.js
 │   │   └── roleMiddleware.js
 │   ├── models/
+│   │   ├── admin.js
 │   │   ├── Announcement.js
 │   │   ├── counter.js
+│   │   ├── faculty.js
 │   │   ├── Profile.js
+│   │   ├── student.js
 │   │   └── user.js
 │   ├── postman/
 │   │   ├── collections/
@@ -159,6 +171,7 @@ Install:
 - **Git** – Version control system.
 
 **Recommended tools:**
+
 - Visual Studio Code – Code editor.
 - MongoDB Compass – Graphical interface for managing MongoDB databases.
 - Postman – For testing REST API endpoints.
@@ -214,18 +227,18 @@ The server initializes the database before listening for requests. The default p
 
 The following route prefixes are mounted by the backend entry point:
 
-| Area | Method / path |
-|---|---|
-| Health | `GET /api/health` |
-| Authentication | `/api/auth` |
-| Attendance | `/api/attendance` |
-| Announcements | `/api/announcement` |
-| Profiles | `/api/profile` |
-| Timetable | `/api/timetable` |
-| Timetable API | `/api/timetableApi` |
-| Timetable generator | `/api/timetableGenerator` |
-| Users | `/api/users` |
-| Dashboard statistics | `GET /api/dashboard/stats` |
+| Area                       | Method / path                            |
+| -------------------------- | ---------------------------------------- |
+| Health                     | `GET /api/health`                      |
+| Authentication             | `/api/auth`                            |
+| Attendance                 | `/api/attendance`                      |
+| Announcements              | `/api/announcement`                    |
+| Profiles                   | `/api/profile`                         |
+| Timetable                  | `/api/timetable`                       |
+| Timetable API              | `/api/timetableApi`                    |
+| Timetable generator        | `/api/timetableGenerator`              |
+| Users                      | `/api/users`                           |
+| Dashboard statistics       | `GET /api/dashboard/stats`             |
 | Branch / semester metadata | `GET /api/metadata/branches-semesters` |
 
 The exact methods and endpoint paths under each router are defined in the corresponding files in `src/routes/`.
@@ -246,15 +259,22 @@ The exact methods and endpoint paths under each router are defined in the corres
 | `POST` | `/api/auth/login` | `server/routes/authRoute.js` |
 | `GET` | `/api/auth/me` | `server/routes/authRoute.js` |
 | `POST` | `/api/auth/register` | `server/routes/authRoute.js` |
+| `GET` | `/api/faculty/announcements` | `server/routes/facultyRoute.js` |
+| `POST` | `/api/faculty/announcements` | `server/routes/facultyRoute.js` |
+| `DELETE` | `/api/faculty/announcements/:id` | `server/routes/facultyRoute.js` |
+| `PUT` | `/api/faculty/announcements/:id` | `server/routes/facultyRoute.js` |
+| `GET` | `/api/faculty/by-department` | `server/routes/facultyRoute.js` |
+| `GET` | `/api/faculty/departments` | `server/routes/facultyRoute.js` |
+| `GET` | `/api/faculty/profile` | `server/routes/facultyRoute.js` |
+| `PUT` | `/api/faculty/profile` | `server/routes/facultyRoute.js` |
 | `GET` | `/api/profile/me` | `server/routes/profileRoute.js` |
 | `PUT` | `/api/profile/me` | `server/routes/profileRoute.js` |
 | `GET` | `/api/users` | `server/routes/userRoute.js` |
-| `DELETE` | `/api/users/:userId` | `server/routes/userRoute.js` |
-| `GET` | `/api/users/:userId` | `server/routes/userRoute.js` |
-| `PUT` | `/api/users/:userId` | `server/routes/userRoute.js` |
+| `DELETE` | `/api/users/:id` | `server/routes/userRoute.js` |
+| `GET` | `/api/users/:id` | `server/routes/userRoute.js` |
+| `PUT` | `/api/users/:id` | `server/routes/userRoute.js` |
 | `POST` | `/api/users/create` | `server/routes/userRoute.js` |
 <!-- END AUTO-GENERATED ROUTES -->
-
 
 ### Health check
 

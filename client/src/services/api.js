@@ -8,7 +8,9 @@ export const API = {
   me: `${API_URL}/auth/me`,
   users: `${API_URL}/users`,
   profile: `${API_URL}/profile`,
+  faculty: `${API_URL}/faculty`,
   announcements: `${API_URL}/announcements`,
+  timetables: `${API_URL}/timetables`,
   health: `${API_URL}/health`,
 };
 

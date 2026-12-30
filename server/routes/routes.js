@@ -31,9 +31,6 @@ const healthControllerPath = path.join(__dirname, "../controllers/healthControll
 if (fs.existsSync(healthRoutePath) && fs.existsSync(healthControllerPath)) {
     const healthRouter = require("./health");
     routes.use("/health", healthRouter);
-    console.log("Health route registered: /api/health");
-} else {
-    console.log("Health route skipped: required files not found");
 }
 
 module.exports = routes;

@@ -1,58 +1,66 @@
 const express = require("express");
 const router = express.Router();
-const User = require("../models/user");
+const { USER_ROLE, getModelByRole, formatAccount } = require("../models/user");
 
-// Get current user profile (authMiddleware is applied in routes.js)
+const toProfile = (doc) => {
+    const formatted = formatAccount(doc);
+    const [firstName = "", ...rest] = (doc.name || "").trim().split(/\s+/);
+    return {
+        ...formatted,
+        first_name: firstName,
+        last_name: rest.join(" ")
+    };
+};
+
+// Get current account's profile from its own role collection
 router.get("/me", async (req, res) => {
     try {
-        const user = await User.findOne({ userId: req.user.userId }).select("-password");
+        const cfg = getModelByRole(req.user.role);
+        if (!cfg) return res.status(401).json({ success: false, message: "Invalid account role" });
 
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
-        }
-
-        return res.json({
-            message: "Profile endpoint working",
-            profile: user
-        });
+        const accountId = req.user[cfg.idField] || req.user.id;
+        const doc = await cfg.Model.findOne({ [cfg.idField]: accountId }).select("-password");
+        if (!doc) return res.status(404).json({ success: false, message: "Account not found" });
+        return res.json({ success: true, message: "Profile retrieved", profile: toProfile(doc) });
     } catch (error) {
-        console.error("Profile error:", error);
-        return res.status(500).json({ error: error.message });
+        return res.status(500).json({ success: false, error: error.message });
     }
 });
 
-// Update current user profile
+// Update ONLY the editable attributes allowed for this role (IDs & role are immutable)
 router.put("/me", async (req, res) => {
     try {
-        const { name, first_name, last_name, email, phone } = req.body || {};
+        const cfg = getModelByRole(req.user.role);
+        if (!cfg) return res.status(401).json({ success: false, message: "Invalid account role" });
+
+        const { name, first_name, last_name, email, phone, department, branch, semester, division, batch } = req.body || {};
         const updates = {};
+        const resolvedName = name !== undefined ? name : [first_name, last_name].filter(Boolean).join(" ").trim();
+        if (resolvedName) updates.name = String(resolvedName).trim();
+        if (email !== undefined) updates.email = String(email).trim().toLowerCase();
+        if (phone !== undefined) updates.phone = String(phone).trim();
 
-        const resolvedName =
-            name !== undefined
-                ? name
-                : [first_name, last_name].filter(Boolean).join(" ").trim();
+        if (cfg.role === USER_ROLE.FACULTY && department !== undefined) {
+            updates.department = String(department).trim();
+        }
+        if (cfg.role === USER_ROLE.STUDENT) {
+            if (branch !== undefined) updates.branch = String(branch).trim();
+            if (semester !== undefined && semester !== "") updates.semester = Number(semester);
+            if (division !== undefined) updates.division = String(division).trim();
+            if (batch !== undefined) updates.batch = String(batch).trim();
+        }
 
-        if (resolvedName) updates.name = resolvedName;
-        if (email !== undefined) updates.email = email;
-        if (phone !== undefined) updates.phone = phone;
-
-        const user = await User.findOneAndUpdate(
-            { userId: req.user.userId },
+        const accountId = req.user[cfg.idField] || req.user.id;
+        const doc = await cfg.Model.findOneAndUpdate(
+            { [cfg.idField]: accountId },
             updates,
             { new: true, runValidators: true }
         ).select("-password");
 
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
-        }
-
-        return res.json({
-            message: "Profile updated successfully",
-            profile: user
-        });
+        if (!doc) return res.status(404).json({ success: false, message: "Account not found" });
+        return res.json({ success: true, message: "Profile updated successfully", profile: toProfile(doc) });
     } catch (error) {
-        console.error("Profile update error:", error);
-        return res.status(500).json({ error: error.message });
+        return res.status(500).json({ success: false, error: error.message });
     }
 });
 
