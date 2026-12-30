@@ -84,17 +84,7 @@ export function AuthProvider({ children }) {
   const isAuthenticated = Boolean(user && token);
 
   return (
-    <AuthContext.Provider
-      value={{
-        login,
-        fetchUser,
-        logout,
-        user,
-        token,
-        isAuthenticated,
-        loading,
-      }}
-    >
+    <AuthContext.Provider value={{ login, fetchUser, logout, user, token, isAuthenticated, loading, }}>
       {children}
     </AuthContext.Provider>
   );
